@@ -18,6 +18,9 @@ from launch.substitutions import LaunchConfiguration
 
 from launch_ros.actions import ComposableNodeContainer
 from launch_ros.descriptions import ComposableNode
+from mrs_lib import component_container
+
+container_executable, container_arguments = component_container('single-threaded', isolated=True)
 
 
 def generate_launch_description():
@@ -101,9 +104,9 @@ def generate_launch_description():
         namespace=uav_name,
         name='rpi_camera_stereo_container',
         package='rclcpp_components',
-        executable='component_container_isolated',
+        executable=container_executable,
         output='screen',
-        arguments=['--ros-args', '--log-level', LaunchConfiguration('log_level')],
+        arguments=container_arguments + ['--ros-args', '--log-level', LaunchConfiguration('log_level')],
         composable_node_descriptions=[left, right],
         parameters=[
             {'thread_num': os.cpu_count()},
