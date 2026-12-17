@@ -27,10 +27,7 @@ def generate_launch_description():
     pkg_name = 'libcamera_ros_driver'
     this_pkg_path = get_package_share_directory(pkg_name)
 
-    try:
-        libcamera_path = get_package_prefix('libcamera_ros')
-    except:
-        libcamera_path = '/opt/ros/jazzy'
+    libcamera_path = os.path.join(get_package_prefix('libcamera_ros'), 'opt', 'libcamera_ros')
 
     # #{ uav_name
 
