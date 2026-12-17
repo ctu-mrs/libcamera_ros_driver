@@ -4,10 +4,10 @@ Hardware smoke test (opt-in, skipped in CI).
 Unlike the other tests, this one needs a real running driver + camera. Enable it by
 launching the driver on the Pi and then running with:
 
-  LIBCAMERA_ROS_HW_TEST=1 \
-  LIBCAMERA_ROS_TOPIC=/uav1/rpi_camera_front/image_raw \
-  LIBCAMERA_ROS_EXPECT_FPS=60 \
-  colcon test --packages-select libcamera_ros_driver \
+  LIBCAMERA_DRIVER_HW_TEST=1 \
+  LIBCAMERA_DRIVER_TOPIC=/uav1/rpi_camera_front/image_raw \
+  LIBCAMERA_DRIVER_EXPECT_FPS=60 \
+  colcon test --packages-select libcamera_driver \
     --ctest-args -R test_hw_smoke --event-handlers console_direct+
 
 It subscribes to the live image topic, counts frames over a few seconds, and asserts
@@ -41,14 +41,14 @@ namespace
 
 TEST(HwSmoke, FramesArriveAtExpectedRate)
 {
-  if (!std::getenv("LIBCAMERA_ROS_HW_TEST"))
-    GTEST_SKIP() << "set LIBCAMERA_ROS_HW_TEST=1 (with a camera + running driver) to enable";
+  if (!std::getenv("LIBCAMERA_DRIVER_HW_TEST"))
+    GTEST_SKIP() << "set LIBCAMERA_DRIVER_HW_TEST=1 (with a camera + running driver) to enable";
 
   if (!rclcpp::ok())
     rclcpp::init(0, nullptr);
 
-  const std::string topic = env_or("LIBCAMERA_ROS_TOPIC", "image_raw");
-  const double duration_s = std::stod(env_or("LIBCAMERA_ROS_DURATION", "5"));
+  const std::string topic = env_or("LIBCAMERA_DRIVER_TOPIC", "image_raw");
+  const double duration_s = std::stod(env_or("LIBCAMERA_DRIVER_DURATION", "5"));
 
   auto node = std::make_shared<rclcpp::Node>("hw_smoke_test");
   image_transport::ImageTransport it(node);
@@ -78,7 +78,7 @@ TEST(HwSmoke, FramesArriveAtExpectedRate)
   RecordProperty("measured_fps", std::to_string(fps));
   std::cerr << "[hw_smoke] received " << count << " frames on '" << topic << "' -> ~" << fps << " fps\n";
 
-  if (const char* exp = std::getenv("LIBCAMERA_ROS_EXPECT_FPS"))
+  if (const char* exp = std::getenv("LIBCAMERA_DRIVER_EXPECT_FPS"))
   {
     const double expected = std::stod(exp);
     EXPECT_NEAR(fps, expected, expected * 0.20) << "measured " << fps << " fps vs expected " << expected << " fps (>20% off)";

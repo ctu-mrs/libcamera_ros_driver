@@ -1,6 +1,6 @@
 #pragma once
 
-// Per-frame message assembly, factored out of LibcameraRosDriver::requestComplete so it
+// Per-frame message assembly, factored out of LibcameraDriver::requestComplete so it
 // can be unit/integration tested without a camera. Header-only + inline so the driver's
 // hot path keeps the exact same cost (the compiler inlines it back in).
 
@@ -18,7 +18,7 @@
 #include <std_msgs/msg/header.hpp>
 #include <sensor_msgs/msg/image.hpp>
 
-namespace libcamera_ros_driver::detail
+namespace libcamera_driver::detail
 {
 
   // Build the outgoing Image from a raw frame buffer.
@@ -100,4 +100,4 @@ namespace libcamera_ros_driver::detail
     return msg;
   }
 
-} // namespace libcamera_ros_driver::detail
+} // namespace libcamera_driver::detail

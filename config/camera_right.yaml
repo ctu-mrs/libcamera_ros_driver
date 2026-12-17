@@ -1,4 +1,4 @@
-libcamera_ros_driver:
+libcamera_driver:
 
   # Camera name is the key used to identify the camera based on it's device tree path.
   # To get a list of available cameras, run `libcamera-hello --list-cameras`. You will see something like this:

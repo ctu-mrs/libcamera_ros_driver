@@ -1,4 +1,4 @@
-#include <libcamera_ros_driver/utils/control_mapping.h>
+#include <libcamera_driver/utils/control_mapping.h>
 
 #include <array>
 #include <format>

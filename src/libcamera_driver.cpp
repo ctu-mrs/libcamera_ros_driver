@@ -23,16 +23,16 @@
 #include <vector>
 
 #include <libcamera/libcamera.h>
-#include <libcamera_ros_driver/utils/clamp.h>
-#include <libcamera_ros_driver/utils/format_mapping.h>
-#include <libcamera_ros_driver/utils/stream_mapping.h>
-#include <libcamera_ros_driver/utils/control_mapping.h>
-#include <libcamera_ros_driver/utils/pretty_print.h>
-#include <libcamera_ros_driver/utils/type_extent.h>
-#include <libcamera_ros_driver/utils/types.h>
-#include <libcamera_ros_driver/utils/pv_to_cv.h>
-#include <libcamera_ros_driver/utils/is_vector.h>
-#include <libcamera_ros_driver/detail/frame_msg.h>
+#include <libcamera_driver/utils/clamp.h>
+#include <libcamera_driver/utils/format_mapping.h>
+#include <libcamera_driver/utils/stream_mapping.h>
+#include <libcamera_driver/utils/control_mapping.h>
+#include <libcamera_driver/utils/pretty_print.h>
+#include <libcamera_driver/utils/type_extent.h>
+#include <libcamera_driver/utils/types.h>
+#include <libcamera_driver/utils/pv_to_cv.h>
+#include <libcamera_driver/utils/is_vector.h>
+#include <libcamera_driver/detail/frame_msg.h>
 
 #include <rclcpp/rclcpp.hpp>
 #include <rclcpp/version.h>
@@ -47,7 +47,7 @@
 
 //}
 
-namespace libcamera_ros_driver
+namespace libcamera_driver
 {
 
   /* getCameraManager() //{ */
@@ -80,13 +80,13 @@ namespace libcamera_ros_driver
 
   //}
 
-  /* class LibcameraRosDriver //{ */
+  /* class LibcameraDriver //{ */
 
-  class LibcameraRosDriver : public mrs_lib::Node
+  class LibcameraDriver : public mrs_lib::Node
   {
   public:
-    LibcameraRosDriver(rclcpp::NodeOptions options);
-    ~LibcameraRosDriver();
+    LibcameraDriver(rclcpp::NodeOptions options);
+    ~LibcameraDriver();
 
   private:
     rclcpp::Node::SharedPtr node_;
@@ -205,9 +205,9 @@ namespace libcamera_ros_driver
 
   //}
 
-  /* LibcameraRosDriver() //{ */
+  /* LibcameraDriver() //{ */
 
-  LibcameraRosDriver::LibcameraRosDriver(rclcpp::NodeOptions options) : mrs_lib::Node("LibcameraRosDriver", options)
+  LibcameraDriver::LibcameraDriver(rclcpp::NodeOptions options) : mrs_lib::Node("LibcameraDriver", options)
   {
 
     node_ = this_node_ptr();
@@ -235,7 +235,7 @@ namespace libcamera_ros_driver
     param_loader.loadParam("frame_id", frame_id_);
     param_loader.loadParam("calib_url", calib_url);
 
-    param_loader.setPrefix("libcamera_ros_driver/");
+    param_loader.setPrefix("libcamera_driver/");
 
     param_loader.loadParam("camera_name", camera_name);
     param_loader.loadParam("stream_role", stream_role);
@@ -608,7 +608,7 @@ namespace libcamera_ros_driver
     //}
 
     // register callback
-    camera_->requestCompleted.connect(this, &LibcameraRosDriver::requestComplete);
+    camera_->requestCompleted.connect(this, &LibcameraDriver::requestComplete);
 
     // start camera and queue all requests
     if (camera_->start())
@@ -619,7 +619,7 @@ namespace libcamera_ros_driver
     }
 
     // start the publish worker before frames begin arriving
-    publish_thread_ = std::thread(&LibcameraRosDriver::publishLoop, this);
+    publish_thread_ = std::thread(&LibcameraDriver::publishLoop, this);
 
     for (std::unique_ptr<libcamera::Request>& request : requests_)
       camera_->queueRequest(request.get());
@@ -631,9 +631,9 @@ namespace libcamera_ros_driver
 
   //}
 
-  /* ~LibcameraRosDriver() //{ */
+  /* ~LibcameraDriver() //{ */
 
-  LibcameraRosDriver::~LibcameraRosDriver()
+  LibcameraDriver::~LibcameraDriver()
   {
     camera_->requestCompleted.disconnect(); // no more frames handed off after this
 
@@ -673,7 +673,7 @@ namespace libcamera_ros_driver
 
   /* declareControlParameters() //{ */
 
-  void LibcameraRosDriver::declareControlParameters()
+  void LibcameraDriver::declareControlParameters()
   {
     RCLCPP_INFO(node_->get_logger(), "Available control parameters:");
 
@@ -710,7 +710,7 @@ namespace libcamera_ros_driver
 
 
   template <typename ParamType, typename StringToEnumConverter>
-  void LibcameraRosDriver::loadAndUpdate(mrs_lib::ParamLoader& loader, const std::string& param_name, ParamType default_value, const std::string& control_name,
+  void LibcameraDriver::loadAndUpdate(mrs_lib::ParamLoader& loader, const std::string& param_name, ParamType default_value, const std::string& control_name,
                                          StringToEnumConverter converter)
   {
     ParamType value;
@@ -724,13 +724,13 @@ namespace libcamera_ros_driver
   }
 
   template <typename ParamType>
-  void LibcameraRosDriver::loadAndUpdate(mrs_lib::ParamLoader& loader, const std::string& param_name, ParamType default_value, const std::string& control_name)
+  void LibcameraDriver::loadAndUpdate(mrs_lib::ParamLoader& loader, const std::string& param_name, ParamType default_value, const std::string& control_name)
   {
     loadAndUpdate(loader, param_name, std::move(default_value), control_name, [](const auto& v) { return v; });
   }
 
 
-  bool LibcameraRosDriver::updateControlParameter(const libcamera::ControlValue& value, const libcamera::ControlId* id)
+  bool LibcameraDriver::updateControlParameter(const libcamera::ControlValue& value, const libcamera::ControlId* id)
   {
 
     if (value.isNone())
@@ -773,7 +773,7 @@ namespace libcamera_ros_driver
 
   /* requestComplete() //{ */
 
-  void LibcameraRosDriver::requestComplete(libcamera::Request* request)
+  void LibcameraDriver::requestComplete(libcamera::Request* request)
   {
     std::scoped_lock lock(request_lock_);
 
@@ -869,7 +869,7 @@ namespace libcamera_ros_driver
   // Drains the single-slot handoff and runs the heavy per-frame work (copy + 8-bit narrow +
   // serialize + publish) off the shared camera thread. Re-queues the request as soon as the
   // buffer has been copied, so capture continues while we serialize/publish.
-  void LibcameraRosDriver::publishLoop()
+  void LibcameraDriver::publishLoop()
   {
     while (true)
     {
@@ -925,7 +925,7 @@ namespace libcamera_ros_driver
 
   //}
 
-} // namespace libcamera_ros_driver
+} // namespace libcamera_driver
 
 #include <rclcpp_components/register_node_macro.hpp>
-RCLCPP_COMPONENTS_REGISTER_NODE(libcamera_ros_driver::LibcameraRosDriver);
+RCLCPP_COMPONENTS_REGISTER_NODE(libcamera_driver::LibcameraDriver);

@@ -1,4 +1,4 @@
-#include <libcamera_ros_driver/utils/stream_mapping.h>
+#include <libcamera_driver/utils/stream_mapping.h>
 #include <unordered_map>
 #include <string>
 #include <stdexcept>
