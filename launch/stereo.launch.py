@@ -4,7 +4,7 @@
 # This is what gives a true stereo pair coherent timestamps: both sensors are
 # driven from the same libcamera CameraManager in the same process. libcamera
 # forbids more than one CameraManager per process, so the driver shares one
-# (see getCameraManager() in src/libcamera_ros_driver.cpp).
+# (see getCameraManager() in src/libcamera_driver.cpp).
 #
 # Each node selects a distinct sensor via its custom_config. Override the node
 # name, custom_config and calibration per eye with the left_*/right_* args.
@@ -24,10 +24,10 @@ def generate_launch_description():
 
     ld = launch.LaunchDescription()
 
-    pkg_name = 'libcamera_ros_driver'
+    pkg_name = 'mrs_libcamera_driver'
     this_pkg_path = get_package_share_directory(pkg_name)
 
-    libcamera_path = os.path.join(get_package_prefix('libcamera_ros'), 'opt', 'libcamera_ros')
+    libcamera_path = os.path.join(get_package_prefix('mrs_libcamera'), 'opt', 'mrs_libcamera')
 
     uav_name = LaunchConfiguration('uav_name')
     ld.add_action(DeclareLaunchArgument(
@@ -70,7 +70,7 @@ def generate_launch_description():
     def camera_node(side, custom_config, calib_url):
         return ComposableNode(
             package=pkg_name,
-            plugin='libcamera_ros_driver::LibcameraRosDriver',
+            plugin='libcamera_driver::LibcameraDriver',
             namespace=uav_name,
             name=['rpi_camera_', side],
             parameters=[

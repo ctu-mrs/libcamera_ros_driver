@@ -21,10 +21,10 @@ def generate_launch_description():
 
     ld = launch.LaunchDescription()
 
-    pkg_name = 'libcamera_ros_driver'
+    pkg_name = 'mrs_libcamera_driver'
     this_pkg_path = get_package_share_directory(pkg_name)
 
-    libcamera_path = os.path.join(get_package_prefix('libcamera_ros'), 'opt', 'libcamera_ros')
+    libcamera_path = os.path.join(get_package_prefix('mrs_libcamera'), 'opt', 'mrs_libcamera')
 
     # #{ uav_name
 
@@ -167,7 +167,7 @@ def generate_launch_description():
 
     default_node = ComposableNode(
         package=pkg_name,
-        plugin='libcamera_ros_driver::LibcameraRosDriver',
+        plugin='libcamera_driver::LibcameraDriver',
         namespace=uav_name,
         name=['rpi_camera_', suffix],
 

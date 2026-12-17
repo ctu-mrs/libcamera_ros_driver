@@ -1,6 +1,6 @@
 // Integration test with a faked frame source.
 //
-// We cannot construct LibcameraRosDriver itself: its ctor -> initialize() acquires a real
+// We cannot construct LibcameraDriver itself: its ctor -> initialize() acquires a real
 // camera and exit(1)s without one. So we exercise the *real* per-frame builders the driver
 // runs -- detail::fillImageMsg() (R16 passthrough) and detail::fillImageMsgNarrow8() (the
 // default MONO16->MONO8 narrowing) -- and push a built message through a *real* image_transport
@@ -22,7 +22,7 @@
 #include <rclcpp/rclcpp.hpp>
 #include <image_transport/image_transport.hpp>
 
-#include <libcamera_ros_driver/detail/frame_msg.h>
+#include <libcamera_driver/detail/frame_msg.h>
 
 using namespace std::chrono_literals;
 
@@ -50,7 +50,7 @@ TEST(Mono8Narrowing, ShiftsAndPacks)
   }
 
   std_msgs::msg::Header hdr;
-  auto msg = libcamera_ros_driver::detail::fillImageMsgNarrow8(hdr, w, h, stride, "mono8", raw.data(), -1);
+  auto msg = libcamera_driver::detail::fillImageMsgNarrow8(hdr, w, h, stride, "mono8", raw.data(), -1);
 
   ASSERT_EQ(msg->encoding, "mono8");
   ASSERT_EQ(msg->step, w);
@@ -74,7 +74,7 @@ TEST(Mono8Narrowing, Shift8TakesTopByteMsbAligned)
   }
 
   std_msgs::msg::Header hdr;
-  auto msg = libcamera_ros_driver::detail::fillImageMsgNarrow8(hdr, w, h, stride, "mono8", raw.data(), -1);
+  auto msg = libcamera_driver::detail::fillImageMsgNarrow8(hdr, w, h, stride, "mono8", raw.data(), -1);
 
   ASSERT_EQ(msg->data.size(), static_cast<size_t>(w) * h);
   for (uint32_t i = 0; i < w * h; ++i)
@@ -126,7 +126,7 @@ TEST_F(FrameRoundTrip, PublishesImageMatchingSource)
   hdr.stamp = node_->now();
 
   // the exact call the driver makes (fd < 0 => skip dmabuf ioctl, plain copy)
-  auto built = libcamera_ros_driver::detail::fillImageMsg(hdr, kW, kH, kW, kEncoding, src.data(), src.size(), -1);
+  auto built = libcamera_driver::detail::fillImageMsg(hdr, kW, kH, kW, kEncoding, src.data(), src.size(), -1);
 
   // sanity on the builder output itself before it hits the wire
   ASSERT_EQ(built->width, kW);
