@@ -7,7 +7,7 @@ Pairs the two streams and prints t_left - t_right for each matched pair:
   - a value that wanders across several ms => sensors are free-running.
 
 Usage:
-  ros2 run libcamera_ros_driver check_stereo_sync.py \
+  ros2 run mrs_libcamera_driver check_stereo_sync.py \
       --left  /uav1/rpi_camera_front/image_raw \
       --right /uav1/rpi_camera_back/image_raw
 """

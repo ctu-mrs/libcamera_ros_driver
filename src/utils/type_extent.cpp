@@ -1,4 +1,4 @@
-#include <libcamera_ros_driver/utils/type_extent.h>
+#include <libcamera_driver/utils/type_extent.h>
 #include <libcamera/base/span.h>
 #include <libcamera/control_ids.h>
 #include <libcamera/controls.h>

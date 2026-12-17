@@ -1,4 +1,4 @@
-// Performance gate for the libcamera_ros_driver per-frame work.
+// Performance gate for the libcamera_driver per-frame work.
 //
 // The CPU-bound work we control per frame is moving one full frame out of the DMA buffer into the
 // outgoing message's std::vector<uint8_t>. This is either a plain copy or it also includes

@@ -4,7 +4,7 @@ A ROS 2 (Jazzy) wrapper around [libcamera](https://libcamera.org) for Raspberry 
 cameras, tuned for **low-CPU, high-rate** streaming on a Raspberry Pi 5 (PiSP pipeline),
 e.g. global-shutter mono sensors (OV9281) feeding a stereo VIO / VI-SLAM pipeline.
 
-Upstream libcamera fork: https://github.com/ctu-mrs/libcamera_ros/tree/ros2
+Upstream libcamera fork: https://github.com/ctu-mrs/mrs_libcamera/tree/ros2
 
 ---
 
@@ -26,7 +26,7 @@ composable node that publishes `sensor_msgs/Image` + `sensor_msgs/CameraInfo`.
 flowchart LR
   S["Sensor<br/>(OV9281, 10-bit mono)"] --> CFE["PiSP CFE + ISP<br/>(kernel)"]
   CFE --> LC["libcamera<br/>CameraManager · Camera · pipeline handler"]
-  LC --> ND["LibcameraRosDriver<br/>(ROS 2 composable node)"]
+  LC --> ND["LibcameraDriver<br/>(ROS 2 composable node)"]
   ND --> PUB["image_transport CameraPublisher"]
   PUB -->|DDS / rmw_zenoh| SUB["Consumer<br/>(VIO / VI-SLAM, rqt, ...)"]
   IPA["raspberrypi_ipa<br/>(AE/AWB, separate process)"] <-.-> LC
@@ -34,7 +34,7 @@ flowchart LR
 
 - **libcamera `CameraManager`** - one per process. Owns the camera, runs the PiSP pipeline
   handler, and emits the `requestCompleted` signal **on its own thread**.
-- **`LibcameraRosDriver`** - the ROS node. Configures the stream, allocates buffers, and on
+- **`LibcameraDriver`** - the ROS node. Configures the stream, allocates buffers, and on
   each completed frame builds and publishes the messages.
 - **IPA (`raspberrypi_ipa`)** - auto-exposure / white-balance, runs in a separate process
   and is cheap. Disabled here (`ae_enable:false`) for stable VIO exposure.
@@ -124,7 +124,7 @@ amd64 is convenient for development. Built and tested against **ROS 2 Jazzy**.
 ### Single camera
 
 ```bash
-ros2 launch libcamera_ros_driver camera.launch.py prefix:=front
+ros2 launch mrs_libcamera_driver camera.launch.py prefix:=front
 # then verify:
 ros2 topic hz /uav1/rpi_camera_front/image_raw
 ```
@@ -138,9 +138,9 @@ Launch `camera.launch.py` twice, once per sensor, each with a `custom_config` se
 different camera:
 
 ```bash
-ros2 launch libcamera_ros_driver camera.launch.py \
+ros2 launch mrs_libcamera_driver camera.launch.py \
   prefix:=left custom_config:=/abs/path/camera_left.yaml
-ros2 launch libcamera_ros_driver camera.launch.py \
+ros2 launch mrs_libcamera_driver camera.launch.py \
   prefix:=right  custom_config:=/abs/path/camera_right.yaml
 ```
 
@@ -150,7 +150,7 @@ ros2 launch libcamera_ros_driver camera.launch.py \
 ### Stereo, single container (recommended, shared clock)
 
 ```bash
-ros2 launch libcamera_ros_driver stereo.launch.py \
+ros2 launch mrs_libcamera_driver stereo.launch.py \
   left_name:=front  left_custom_config:=/abs/path/camera_left.yaml  left_calib_url:="file:///abs/path/front_calib.yaml" \
   right_name:=back  right_custom_config:=/abs/path/camera_right.yaml right_calib_url:="file:///abs/path/back_calib.yaml"
 ```
@@ -201,7 +201,7 @@ external-sync mode. **Verify empirically** with the bundled helper, which watche
 `t_left − t_right`:
 
 ```bash
-ros2 run libcamera_ros_driver check_stereo_sync.py \
+ros2 run mrs_libcamera_driver check_stereo_sync.py \
   --left  /uav1/rpi_camera_front/image_raw \
   --right /uav1/rpi_camera_back/image_raw
 ```

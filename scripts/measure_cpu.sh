@@ -1,5 +1,5 @@
 #!/bin/bash
-# Measure CPU/RAM cost of the libcamera_ros_driver on the Raspberry Pi.
+# Measure CPU/RAM cost of the mrs_libcamera_driver on the Raspberry Pi.
 #
 # Reports three layers per sample (all true *interval* rates, read from /proc --
 # NOT ps's misleading lifetime average):

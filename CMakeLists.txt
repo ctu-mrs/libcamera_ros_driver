@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28.0)
-project(libcamera_ros_driver)
+project(mrs_libcamera_driver)
 
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_CXX_STANDARD 20)
@@ -13,7 +13,7 @@ endif()
 set(USE_ROS_TIMER 0)
 
 if(${USE_ROS_TIMER})
-  MESSAGE(WARNING "[libcamera_ros_driver]: Compiling with ROS Timers. This can cause high CPU load in runtime.")
+  MESSAGE(WARNING "[mrs_libcamera_driver]: Compiling with ROS Timers. This can cause high CPU load in runtime.")
 endif()
 
 # set the compile options to show code warnings
@@ -34,7 +34,7 @@ endif()
 set(DEPENDENCIES
   camera_info_manager
   image_transport
-  libcamera_ros
+  mrs_libcamera
   rclcpp
   rclcpp_components
   sensor_msgs
@@ -43,15 +43,15 @@ set(DEPENDENCIES
 )
 
 set(LIBRARIES
-  LibcameraRosDriver_Driver
+  LibcameraDriver_Driver
 )
 
 foreach(DEP IN LISTS DEPENDENCIES)
   find_package(${DEP} REQUIRED)
 endforeach()
 
-add_library(LibcameraRosDriver_Driver SHARED
-  src/libcamera_ros_driver.cpp
+add_library(LibcameraDriver_Driver SHARED
+  src/libcamera_driver.cpp
   src/utils/clamp.cpp
   src/utils/format_mapping.cpp
   src/utils/stream_mapping.cpp
@@ -62,21 +62,21 @@ add_library(LibcameraRosDriver_Driver SHARED
   src/utils/pv_to_cv.cpp
 )
 
-target_include_directories(LibcameraRosDriver_Driver
+target_include_directories(LibcameraDriver_Driver
   PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:include>
 )
 
-target_compile_definitions(LibcameraRosDriver_Driver
+target_compile_definitions(LibcameraDriver_Driver
   PRIVATE USE_ROS_TIMER=${USE_ROS_TIMER}
 )
 
-target_link_libraries(LibcameraRosDriver_Driver
+target_link_libraries(LibcameraDriver_Driver
   PUBLIC
     camera_info_manager::camera_info_manager
     image_transport::image_transport
-    libcamera_ros::libcamera_ros
+    mrs_libcamera::libcamera
     rclcpp::rclcpp
     mrs_lib::mrs_lib
     rclcpp_components::component
@@ -84,9 +84,9 @@ target_link_libraries(LibcameraRosDriver_Driver
     ${std_msgs_TARGETS}
 )
 
-rclcpp_components_register_node(LibcameraRosDriver_Driver
-  PLUGIN "libcamera_ros_driver::LibcameraRosDriver"
-  EXECUTABLE LibcameraRosDriver_Driver_node
+rclcpp_components_register_node(LibcameraDriver_Driver
+  PLUGIN "libcamera_driver::LibcameraDriver"
+  EXECUTABLE LibcameraDriver_Driver_node
 )
 
 ## --------------------------------------------------------------
@@ -103,7 +103,7 @@ install(DIRECTORY launch config
   DESTINATION share/${PROJECT_NAME}
 )
 
-# python helper scripts, runnable via `ros2 run libcamera_ros_driver <script>.py`
+# python helper scripts, runnable via `ros2 run mrs_libcamera_driver <script>.py`
 install(PROGRAMS
   scripts/check_stereo_sync.py
   DESTINATION lib/${PROJECT_NAME}
@@ -137,7 +137,7 @@ if(BUILD_TESTING)
     ${std_msgs_TARGETS}
   )
 
-  # opt-in hardware smoke test (skips unless LIBCAMERA_ROS_HW_TEST is set)
+  # opt-in hardware smoke test (skips unless LIBCAMERA_DRIVER_HW_TEST is set)
   ament_add_gtest(test_hw_smoke test/test_hw_smoke.cpp)
   target_link_libraries(test_hw_smoke
     rclcpp_components::component
